@@ -5,19 +5,8 @@ from Vector import *
 # using global coords, with 0,0,0 to be coordinated in CAD, should be based on some point in the chassis
 class double_wishbone:
     def __init__(self, left_right, push_pull, geometry):
-        if left_right == 'right' or left_right == 'r':
-            self.search_multiplier = 1
-        elif left_right == 'left' or left_right == 'l':
-            self.search_multiplier = -1
-        else:
-            print("LEFT OR RIGHT?")
-        if push_pull == 'pull' or push_pull =='pl':
-            self.search_multiplier_rocker = -1*self.search_multiplier
-        elif push_pull == 'push' or push_pull =='ps':
-            self.search_multiplier_rocker = 1*self.search_multiplier
-        else:
-            print("PUSH OR PULL?")
         self.push_pull = push_pull
+
         # attachment points at CAD geometry (does not matter where the suspension is actually in its travel)
         self.CA_UF_Chassis_Attachment = Vec('c', geometry[0])
         self.CA_UR_Chassis_Attachment = Vec('c', geometry[1])
@@ -88,34 +77,48 @@ class double_wishbone:
                 self.CA_L_Axis.normalize(), lower_control_arm_angle).cart() + self.PR_Attachment_Offset.rotate(
                 self.CA_L_Axis.normalize(), lower_control_arm_angle).cart())
 
-        # print(PR_Upright_Pos.cart())
+        #print(PR_Upright_Pos.cart())
         Upright_Vector = Vec('c', L_Upright_Pos.cart() - U_Upright_Pos.cart())
         PR_Vector = Vec('c', PR_Upright_Pos.cart() - PR_Rocker_Pos.cart())
+        try_count=0
         while abs(PR_Vector.norm() - self.PR_Direction.norm()) >= precision:
             #print(PR_Vector.norm())
             #print(self.PR_Direction.norm())
-            if PR_Vector.norm() > self.PR_Direction.norm():
-                rocker_angle += rocker_jump_size * self.search_multiplier_rocker
-            else:
-                rocker_angle -= rocker_jump_size * self.search_multiplier_rocker
-            rocker_jump_size /= 2
             #print(rocker_angle)
+            if PR_Vector.norm() > self.PR_Direction.norm():
+                rocker_angle += rocker_jump_size
+            else:
+                rocker_angle -= rocker_jump_size
+            rocker_jump_size /= 2
             PR_Rocker_Pos = Vec('c', self.Rocker_Attachment.cart() + self.Rocker_PR_Direction.rotate(
                 self.Rocker_Rotation.normalize(), rocker_angle).cart())
             PR_Vector = Vec('c', PR_Upright_Pos.cart() - PR_Rocker_Pos.cart())
-
+            try_count+=1
+            if try_count>=-np.log2(precision):
+                try_count=0
+                rocker_jump_size = -(self.set_max_rocker_angle - self.set_min_rocker_angle) / 2
+                rocker_angle = (self.set_max_rocker_angle + self.set_min_rocker_angle) / 2
+                continue
+        try_count=0
         while abs(Upright_Vector.norm() - self.Upright_Upper_Lower_Attachment_Vector.norm()) >= precision:
             if Upright_Vector.norm() > self.Upright_Upper_Lower_Attachment_Vector.norm():
-                upper_control_arm_angle += start_jump_size * self.search_multiplier
+                upper_control_arm_angle += start_jump_size
             else:
-                upper_control_arm_angle -= start_jump_size * self.search_multiplier
+                upper_control_arm_angle -= start_jump_size
             start_jump_size /= 2
             U_Upright_Pos = Vec('c', self.CA_UR_Chassis_Attachment.cart() + self.CA_UR_Direction.rotate(
                 self.CA_U_Axis.normalize(),
                 upper_control_arm_angle).cart())
             Upright_Vector = Vec('c', L_Upright_Pos.cart() - U_Upright_Pos.cart())
             #print(upper_control_arm_angle)
-
+            #print(Upright_Vector.norm())
+            #print(self.Upright_Upper_Lower_Attachment_Vector.norm())
+            try_count+=1
+            if try_count>=-np.log2(precision):
+                try_count=0
+                upper_control_arm_angle = (self.set_max_angle + self.set_min_angle) / 2
+                start_jump_size = -(self.set_max_angle - self.set_min_angle) / 2
+                continue
         # print(upper_control_arm_angle)
         S_Vector = Vec('c', self.Rocker_S_Direction.rotate(self.Rocker_Rotation.normalize(),
                                                            rocker_angle).cart() + self.Rocker_Attachment.cart() -

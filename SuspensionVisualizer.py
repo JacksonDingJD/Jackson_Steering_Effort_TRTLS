@@ -24,11 +24,11 @@ def suspension_draw(suspension, angle, window, rot, scale, shift, precision):
                          UR_attach.view(rot, scale, shift) + UR_arm.view(rot, scale, [0, 0])
                          + PR_Offset.view(rot, scale, [0, 0]) - PR_arm.view(rot, scale, [0, 0]), width=5)
     # Rocker Drawing
-    pygame.draw.line(window, BLUE, Rocker_attach.view(rot, scale, shift),
+    pygame.draw.line(window, WHITE, Rocker_attach.view(rot, scale, shift),
                      Rocker_attach.view(rot, scale, shift) + Rocker_S_arm.view(rot, scale, [0, 0]), width=5)
-    pygame.draw.line(window, BLUE, Rocker_attach.view(rot, scale, shift),
+    pygame.draw.line(window, WHITE, Rocker_attach.view(rot, scale, shift),
                      Rocker_attach.view(rot, scale, shift) + Rocker_PR_arm.view(rot, scale, [0, 0]), width=5)
-    pygame.draw.line(window, BLUE, Rocker_attach.view(rot, scale, shift) + Rocker_S_arm.view(rot, scale, [0, 0]),
+    pygame.draw.line(window, WHITE, Rocker_attach.view(rot, scale, shift) + Rocker_S_arm.view(rot, scale, [0, 0]),
                      Rocker_attach.view(rot, scale, shift) + Rocker_PR_arm.view(rot, scale, [0, 0]), width=5)
     # more control arms drawing
     pygame.draw.line(window, SKY, UR_attach.view(rot, scale, shift),
@@ -53,3 +53,4 @@ def suspension_draw(suspension, angle, window, rot, scale, shift, precision):
     # Spring drawing
     pygame.draw.line(window, GOLD, S_Attach.view(rot, scale, shift),
                      S_Attach.view(rot, scale, shift) + S_arm.view(rot, scale, [0, 0]), width=14)
+    return LF_attach.cart()+LF_arm.cart()
