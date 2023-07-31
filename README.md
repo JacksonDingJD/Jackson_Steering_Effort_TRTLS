@@ -27,5 +27,5 @@ $ pip install -r requirements.txt
 Run
 
 ```
-$ python test.py
+$ python GameLoop.py
 ```
