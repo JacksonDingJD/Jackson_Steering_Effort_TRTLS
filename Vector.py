@@ -45,9 +45,13 @@ class Vec:
     def view(self, rot, scaling, shift):
         a = rot[0] * np.pi / 180
         b = rot[1] * np.pi / 180
+        c = rot[2] * np.pi / 180
         rot1 = np.array([[1, 0, 0], [0, np.cos(a), np.sin(a)], [0, -np.sin(a), np.cos(a)]])
         rot2 = np.array([[np.cos(b), 0, -np.sin(b)], [0, 1, 0], [np.sin(b), 0, np.cos(b)]])
-        result = np.matmul(rot2, self.cart())
+        rot3 = np.array([[np.cos(c), -np.sin(c), 0], [np.sin(c), np.cos(c), 0], [0, 0, 1]])
+        result = np.matmul(rot3, self.cart())
+        result = np.matmul(rot2, result)
         result = np.matmul(rot1, result)
-        return np.array([result[0] * scaling + shift[0], result[1] * scaling + shift[1]])
+        result = np.array([result[0] * scaling + shift[0], -result[1] * scaling + shift[1]])
+        return result
 # everything else, vector multiplication, etc. is not part of the vector class and to be done in numpy
