@@ -15,9 +15,14 @@ pygame.display.set_caption("SuspensionVisualizer")
 
 # Drawing on
 
-rot = [120, 190, 0]
-scale = 400
-shift = [800, 400]
+rot = [0, 0, 0]
+scale = 300
+shift = [750, 400]
+drag_sensitivity = 0.2
+mouse_drag_x = 0
+mouse_drag_y = 90
+mouse_held = False
+iterations = 10
 print(pygame.ver)
 suspension_geometry_right_r = [[0.25, -0.5, 0.4],  # UF_Chassis_Attachment
                                [0.25, -0.8, 0.4],  # UR_Chassis_Attachment
@@ -85,20 +90,18 @@ sus_one = double_wishbone('ps', suspension_geometry_right_r)
 sus_two = double_wishbone('ps', suspension_geometry_left_r)
 sus_three = double_wishbone('pl',suspension_geometry_right_fr)
 sus_four = double_wishbone('pl',suspension_geometry_left_fr)
-steer_front = steering(steering_geometry_front, 0.005)
+steer_front = steering(steering_geometry_front, 0.01)
 steer_rear = steering(steering_geometry_rear, 0)
 current_time = pygame.time.get_ticks()
-mouse_drag_x = 30
-mouse_drag_y = 80
-mouse_held = False
+
 print("init")
-iterations = 8
+
 # mainloop
 while True:
 
     for event in pygame.event.get():
-        mouse_drag_x = mouse_drag_x % 360
-        mouse_drag_y = mouse_drag_y % 360
+        mouse_drag_x %= 360
+        mouse_drag_y %= 360
         if event.type == pygame.QUIT:
             pygame.quit()
             raise SystemExit
@@ -106,8 +109,8 @@ while True:
         click = pygame.mouse.get_pressed()
         if click[0] and mouse_held == True:  # evaluate left button
             mouse_pos = pygame.mouse.get_rel()
-            mouse_drag_x +=mouse_pos[0]
-            mouse_drag_y -=mouse_pos[1]
+            mouse_drag_x +=mouse_pos[0]*drag_sensitivity
+            mouse_drag_y -=mouse_pos[1]*drag_sensitivity
         if event.type ==pygame.MOUSEBUTTONDOWN:
             mouse_held = True
             pygame.mouse.get_rel()
@@ -115,8 +118,12 @@ while True:
             mouse_held = False
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_SPACE:
-                90 * round(mouse_drag_x/90)
-                90 * round(mouse_drag_y/90)
+                mouse_drag_x = 45 * round(mouse_drag_x/45)
+                mouse_drag_y = 45 * round(mouse_drag_y/45)
+        if event.type ==pygame.MOUSEWHEEL:
+            scale +=50*event.y
+            if scale<=50:
+                scale = 50
 
     current_time = pygame.time.get_ticks()
 
@@ -151,16 +158,17 @@ while True:
 
     rack_l_fr, rack_r_fr= steer_front.calculate_rack_position(oscillation_time2)
     rack_l_r, rack_r_r = steer_rear.calculate_rack_position(oscillation_time2)
-    front_right = suspension_draw(sus_three, -oscillation_time, rack_r_fr, window, rot, scale, shift, iterations)
+    front_right = suspension_draw(sus_three, oscillation_time, rack_r_fr, window, rot, scale, shift, iterations)
     front_left = suspension_draw(sus_four, oscillation_time, rack_l_fr, window, rot, scale, shift, iterations)
     rear_right = suspension_draw(sus_one, oscillation_time, rack_r_r, window, rot, scale, shift, iterations)
-    rear_left = suspension_draw(sus_two, -oscillation_time,  rack_l_r,  window, rot, scale, shift, iterations)
+    rear_left = suspension_draw(sus_two, oscillation_time,  rack_l_r,  window, rot, scale, shift, iterations)
 
     steering_draw(steer_front, oscillation_time2, SALMON, window, rot, scale, shift)
 
     roll_angle = np.arctan((rear_left[2] - rear_right[2]) / rear_right[0] / 2) * 180 / np.pi
     pitch_angle = np.arctan((front_right[2] - rear_right[2]) / (front_right[1] - rear_right[1])) * 180 / np.pi
-    rot = [mouse_drag_y + pitch_angle*(mouse_drag_x-180)/90, roll_angle*(mouse_drag_x-180)/90, mouse_drag_x]
+    rot = [mouse_drag_y + pitch_angle*(np.abs(180-mouse_drag_x)-90)/90-roll_angle*(np.abs(-np.abs(-90+mouse_drag_x)+180)-90)/90,
+            roll_angle*(np.abs(180-mouse_drag_x)-90)/90+ pitch_angle*(np.abs(-np.abs(-90+mouse_drag_x)+180)-90)/90, mouse_drag_x]
 
     # note, mesh is necessary to rotate plane to properly show this, as pitch centre is not at 0,0
     pygame.display.flip()
