@@ -2,11 +2,12 @@
 
 ## Getting Started
 
-These instructions will get you a copy of the project up and running on your local machine.
+Run the GameLoop.py file. Not clear how this will develop in the future, so this is main for now.
 
 ### Prerequisites
 
 - [Python 3](https://www.python.org/downloads/)
+
 
 ### Installing
 
@@ -21,6 +22,7 @@ Install all necessary packages
 ```
 $ pip install -r requirements.txt
 ```
+- numpy, glm, pygame, scipy, openGL
 
 ## Usage
 
