@@ -86,10 +86,10 @@ steering_geometry_front = [[-0.2, 0.75, 0.2], #left side rack
                      [0.2, 0.75, 0.2]]  #right side rack
 steering_geometry_rear = [[-0.2, -0.75, 0.2], #left side rack
                      [0.2, -0.75, 0.2]]  #right side rack
-sus_one = double_wishbone('ps', suspension_geometry_right_r)
-sus_two = double_wishbone('ps', suspension_geometry_left_r)
-sus_three = double_wishbone('pl',suspension_geometry_right_fr)
-sus_four = double_wishbone('pl',suspension_geometry_left_fr)
+sus_one = doubleWishbone('ps', suspension_geometry_right_r)
+sus_two = doubleWishbone('ps', suspension_geometry_left_r)
+sus_three = doubleWishbone('pl',suspension_geometry_right_fr)
+sus_four = doubleWishbone('pl',suspension_geometry_left_fr)
 steer_front = steering(steering_geometry_front, 0.01)
 steer_rear = steering(steering_geometry_rear, 0)
 current_time = pygame.time.get_ticks()
@@ -156,12 +156,17 @@ while True:
     body_draw(suspension_geometry_left_fr, suspension_geometry_right_fr, suspension_geometry_left_r,
               suspension_geometry_right_r, BLUE, window, rot, scale, shift)
 
-    rack_l_fr, rack_r_fr= steer_front.calculate_rack_position(oscillation_time2)
+    rack_l_fr, rack_r_fr = steer_front.calculate_rack_position(oscillation_time2)
     rack_l_r, rack_r_r = steer_rear.calculate_rack_position(oscillation_time2)
-    front_right = suspension_draw(sus_three, oscillation_time, rack_r_fr, window, rot, scale, shift, iterations)
-    front_left = suspension_draw(sus_four, oscillation_time, rack_l_fr, window, rot, scale, shift, iterations)
-    rear_right = suspension_draw(sus_one, oscillation_time, rack_r_r, window, rot, scale, shift, iterations)
-    rear_left = suspension_draw(sus_two, oscillation_time,  rack_l_r,  window, rot, scale, shift, iterations)
+    front_right = sus_three.update_arm_pos(-oscillation_time, rack_r_fr, iterations)
+    front_left = sus_four.update_arm_pos(oscillation_time, rack_l_fr, iterations)
+    rear_right = sus_one.update_arm_pos(oscillation_time, rack_r_r, iterations)
+    rear_left = sus_two.update_arm_pos(-oscillation_time, rack_l_r, iterations)
+
+    suspension_draw(sus_three, window, rot, scale, shift)
+    suspension_draw(sus_four, window, rot, scale, shift)
+    suspension_draw(sus_one, window, rot, scale, shift)
+    suspension_draw(sus_two, window, rot, scale, shift)
 
     steering_draw(steer_front, oscillation_time2, SALMON, window, rot, scale, shift)
 

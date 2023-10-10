@@ -9,7 +9,7 @@ Zaxis = Vec('c', [0, 0, 1])
 
 # CA for control arm, PR for push/pull rod, S for spring,  U/L for upper/lower, F/R for forwards rewards
 # using global coords, with 0,0,0 to be coordinated in CAD, should be based on some point in the chassis
-class double_wishbone:
+class doubleWishbone:
     def __init__(self, push_pull, geometry):
         self.push_pull = push_pull
         # attachment points at CAD geometry (does not matter where the suspension is actually in its travel)
@@ -60,12 +60,32 @@ class double_wishbone:
         self.set_max_rocker_angle = 50
         self.set_min_steering_angle = -80
         self.set_max_steering_angle = 80
+        # fixed outputs
+        self.UF_Attach = self.CA_UF_Chassis_Attachment
+        self.UR_Attach = self.CA_UR_Chassis_Attachment
+        self.LF_Attach = self.CA_LF_Chassis_Attachment
+        self.LR_Attach = self.CA_LR_Chassis_Attachment
+        self.Rocker_Attach = self.Rocker_Attachment
+        self.S_Attach = self.S_Chassis_Attachment
+        self.Tie_Attach = self.Tie_Rack_Attachment
+        # self.push_pull
+        # Dynamic outputs
+        self.LR_Arm = None
+        self.LF_Arm = None
+        self.UR_Arm = None
+        self.UF_Arm = None
+        self.PR_Offset = None
+        self.Upright_Arm = None
+        self.PR_Arm = None
+        self.Rocker_S_Arm = None
+        self.Rocker_PR_Arm = None
+        self.S_Arm = None
+        self.Tie = None
+        self.Tie_Upright = None
+        self.Rack_Attach = None
 
-    def calculate_attach_pos(self):
-        return self.CA_UF_Chassis_Attachment, self.CA_UR_Chassis_Attachment, self.CA_LF_Chassis_Attachment, \
-            self.CA_LR_Chassis_Attachment, self.Rocker_Attachment, self.S_Chassis_Attachment, self.Tie_Rack_Attachment, self.push_pull
-
-    def calculate_arm_pos(self, lower_control_arm_angle, rack, iterations):
+    # setting outputs
+    def update_arm_pos(self, lower_control_arm_angle, rack, iterations):
 
         L_Upright_Pos = Vec('c', self.CA_LR_Chassis_Attachment.cart() + self.CA_LR_Direction.rotate(
             self.CA_L_Axis.normalize(),
@@ -123,6 +143,7 @@ class double_wishbone:
 
         Tie_Upright_Vector = self.Tie_Upright_Attachment_Direction.rotate(Xaxis, 180 - Upright_Vector.sph()[1])
         Tie_Rack_Direction = rack
+
         def find_error_steering(steering_angle):
             Tie_Upright_Pos = Vec('c',
                                   self.CA_LR_Chassis_Attachment.cart() + self.CA_LR_Direction.rotate(
@@ -132,8 +153,8 @@ class double_wishbone:
             return abs(Tie_Vector.norm() - self.Tie_Direction.norm())
 
         result = opt.minimize_scalar(find_error_steering, method='bounded',
-                                 bounds=(self.set_min_steering_angle, self.set_max_steering_angle),
-                                 options={'maxiter': iterations})
+                                     bounds=(self.set_min_steering_angle, self.set_max_steering_angle),
+                                     options={'maxiter': iterations})
         steering_angle = result.x
 
         Tie_Upright_Pos = Vec('c',
@@ -142,13 +163,19 @@ class double_wishbone:
                               + Tie_Upright_Vector.rotate(Upright_Vector.normalize(), steering_angle).cart())
 
         Tie_Vector = Vec('c', Tie_Upright_Pos.cart() - Tie_Rack_Direction.cart())
-        return self.CA_LR_Direction.rotate(self.CA_L_Axis.normalize(),
-                                           lower_control_arm_angle), self.CA_LF_Direction.rotate(
-            self.CA_L_Axis.normalize(), lower_control_arm_angle), self.CA_UR_Direction.rotate(
-            self.CA_U_Axis.normalize(), upper_control_arm_angle), self.CA_UF_Direction.rotate(
-            self.CA_U_Axis.normalize(), upper_control_arm_angle), self.PR_Attachment_Offset.rotate(
-            self.CA_L_Axis.normalize(),
-            lower_control_arm_angle), Upright_Vector, PR_Vector, self.Rocker_S_Direction.rotate(
-            self.Rocker_Rotation.normalize(), rocker_angle), self.Rocker_PR_Direction.rotate(
-            self.Rocker_Rotation.normalize(), rocker_angle), S_Vector, Tie_Vector, Tie_Upright_Vector.rotate(Upright_Vector.normalize(), steering_angle)
-# def calculate_forces(self, normal, lateral, longitudinal):
+        # output changes
+        self.LR_Arm = self.CA_LR_Direction.rotate(self.CA_L_Axis.normalize(), lower_control_arm_angle)
+        self.LF_Arm = self.CA_LF_Direction.rotate(self.CA_L_Axis.normalize(), lower_control_arm_angle)
+        self.UR_Arm = self.CA_UR_Direction.rotate(self.CA_U_Axis.normalize(), upper_control_arm_angle)
+        self.UF_Arm = self.CA_UF_Direction.rotate(self.CA_U_Axis.normalize(), upper_control_arm_angle)
+        self.PR_Offset = self.PR_Attachment_Offset.rotate(self.CA_L_Axis.normalize(), lower_control_arm_angle)
+        self.Upright_Arm = Upright_Vector
+        self.PR_Arm = PR_Vector
+        self.Rocker_S_Arm = self.Rocker_S_Direction.rotate(self.Rocker_Rotation.normalize(), rocker_angle)
+        self.Rocker_PR_Arm = self.Rocker_PR_Direction.rotate(self.Rocker_Rotation.normalize(), rocker_angle)
+        self.S_Arm = S_Vector
+        self.Tie = Tie_Vector
+        self.Tie_Upright = Tie_Upright_Vector.rotate(Upright_Vector.normalize(), steering_angle)
+        self.Rack_Attach = rack
+        return self.LF_Attach.cart() + self.LF_Arm.cart()
+def calculate_forces(self, normal, lateral, longitudinal):
