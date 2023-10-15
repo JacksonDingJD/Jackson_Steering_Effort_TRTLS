@@ -11,6 +11,7 @@ Zaxis = Vec('c', [0, 0, 1])
 # using global coords, with 0,0,0 to be coordinated in CAD, should be based on some point in the chassis
 class doubleWishbone:
     def __init__(self, push_pull, geometry):
+
         self.push_pull = push_pull
         # attachment points at CAD geometry (does not matter where the suspension is actually in its travel)
         self.CA_UF_Chassis_Attachment = Vec('c', geometry[0])
@@ -27,6 +28,7 @@ class doubleWishbone:
         self.Rocker_Rotation = Vec('c', geometry[11])
         self.Tie_Rack_Attachment = Vec('c', geometry[12])
         self.Tie_Upright_Attachment = Vec('c', geometry[13])
+        self.Wheel_COM = Vec('c', geometry[14])
         # These are the direction of each of the control arms
         self.CA_UF_Direction = Vec('c', self.CA_U_Upright_Attachment.cart() - self.CA_UF_Chassis_Attachment.cart())
         self.CA_UR_Direction = Vec('c', self.CA_U_Upright_Attachment.cart() - self.CA_UR_Chassis_Attachment.cart())
@@ -54,6 +56,9 @@ class doubleWishbone:
                                                          self.CA_L_Upright_Attachment.cart())  # CAD Upright Vector
         self.Tie_Upright_Attachment_Direction = Vec('c',
                                                     self.Tie_Upright_Attachment.cart() - self.CA_L_Upright_Attachment.cart())
+        # Tire COM
+        self.Tire_Direction = Vec('c',
+                                  self.Wheel_COM.cart() - self.CA_LF_Direction.cart() - self.CA_LF_Chassis_Attachment.cart())
         self.set_min_angle = -20
         self.set_max_angle = 20
         self.set_min_rocker_angle = -50
@@ -83,7 +88,17 @@ class doubleWishbone:
         self.Tie = None
         self.Tie_Upright = None
         self.Rack_Attach = None
-
+        self.S_Compression_Previous = None
+        self.S_Compression = None
+        self.PR_Force = None
+        self.Tire_Angle = None
+        self.Tire = None
+        self.LR_Force = None
+        self.LF_Force = None
+        self.UR_Force = None
+        self.UF_Force = None
+        self.Tie_Force = None
+        self.norm_force = None
     # setting outputs
     def update_arm_pos(self, lower_control_arm_angle, rack, iterations):
 
@@ -136,8 +151,8 @@ class doubleWishbone:
         S_Vector = Vec('c', self.Rocker_S_Direction.rotate(self.Rocker_Rotation.normalize(),
                                                            rocker_angle).cart() + self.Rocker_Attachment.cart() -
                        self.S_Chassis_Attachment.cart())
-
-        S_compression = self.S_Direction.norm() - S_Vector.norm()
+        self.S_Compression_Previous = self.S_Compression
+        self.S_Compression = self.S_Direction.norm() - S_Vector.norm()
 
         # steering stuff below
 
@@ -176,6 +191,76 @@ class doubleWishbone:
         self.S_Arm = S_Vector
         self.Tie = Tie_Vector
         self.Tie_Upright = Tie_Upright_Vector.rotate(Upright_Vector.normalize(), steering_angle)
+        self.Tire_Angle = steering_angle
         self.Rack_Attach = rack
+        self.Tire = Vec('c', self.CA_LF_Chassis_Attachment.cart() + self.LF_Arm.cart() + self.Tire_Direction.cart())
         return self.LF_Attach.cart() + self.LF_Arm.cart()
-def calculate_forces(self, normal, lateral, longitudinal):
+
+    def calculate_forces(self, lateral, longitudinal, braking_torque, tire_rad):
+        LR_UVec = self.LR_Arm.normalize()
+        UR_UVec = self.UR_Arm.normalize()
+        LF_UVec = self.LF_Arm.normalize()
+        UF_UVec = self.UF_Arm.normalize()
+        Tie_UVec = self.Tie.normalize()
+        PR_UVec = self.PR_Arm.normalize()
+        spring_force = self.S_Compression * 35000  # magic number placeholder at the moment
+        rocker_torque = np.linalg.norm(np.cross(self.Rocker_S_Arm.cart(), self.S_Arm.normalize().cart())) * spring_force
+        self.PR_Force = rocker_torque / np.linalg.norm(
+            np.cross(self.Rocker_PR_Arm.cart(), self.PR_Arm.normalize().cart()))
+        # Find radii to COM of Upright-Tire System
+        if self.push_pull == 'push' or self.push_pull == 'ps':
+            r_PR = Vec('c', self.CA_LR_Chassis_Attachment.cart() + self.LR_Arm.cart() + self.PR_Offset.cart() - self.Tire.cart())
+
+        else:
+            r_PR = Vec('c', self.CA_UR_Chassis_Attachment.cart() + self.UR_Arm.cart() + self.PR_Offset.cart() - self.Tire.cart())
+        r_T = Vec('c', self.LR_Attach.cart() + self.LR_Arm.cart() - [divmod(x, 2)[0] for x in
+                                                            self.Upright_Arm.cart()] - self.Tire.cart())
+        r_LR = Vec('c', self.LR_Attach.cart() + self.LR_Arm.cart() - self.Tire.cart())
+        r_LF = Vec('c', self.LF_Attach.cart() + self.LF_Arm.cart() - self.Tire.cart())
+        r_UR = Vec('c', self.UR_Attach.cart() + self.UR_Arm.cart() - self.Tire.cart())
+        r_UF = Vec('c', self.UF_Attach.cart() + self.UF_Arm.cart() - self.Tire.cart())
+
+        # X Force Balance
+        x_forces = np.array(
+            [LR_UVec.cart()[0], LF_UVec.cart()[0], UR_UVec.cart()[0], UF_UVec.cart()[0], Tie_UVec.cart()[0], 0])
+        x_balance = np.array([lateral - PR_UVec.cart()[0] * self.PR_Force])
+        # Y Force Balance
+        y_forces = np.array(
+            [LR_UVec.cart()[1], LF_UVec.cart()[1], UR_UVec.cart()[1], UF_UVec.cart()[1], Tie_UVec.cart()[1], 0])
+        y_balance = np.array([longitudinal - PR_UVec.cart()[1] * self.PR_Force])
+        # Z Force Balance
+        z_forces = np.array(
+            [LR_UVec.cart()[2], LF_UVec.cart()[2], UR_UVec.cart()[2], UF_UVec.cart()[2], Tie_UVec.cart()[2], -1])
+        z_balance = np.array([-PR_UVec.cart()[2] * self.PR_Force])
+
+        # X Torque Balance
+        x_torques = np.array([np.cross(r_LR.cart(), LR_UVec.cart())[0], np.cross(r_LF.cart(), LF_UVec.cart())[0],
+                              np.cross(r_UR.cart(), UR_UVec.cart())[0], np.cross(r_UF.cart(), UF_UVec.cart())[0],
+                              np.cross(r_T.cart(), Tie_UVec.cart())[0], 0])
+        x_torque_balance = np.array(
+            [-braking_torque * np.cos(self.Tire_Angle*np.pi/180) + lateral*tire_rad*np.sin(self.Tire_Angle*np.pi/180) - np.cross(r_PR.cart(), PR_UVec.cart())[0] * self.PR_Force])
+        # Y Torque Balance
+        y_torques = np.array([np.cross(r_LR.cart(), LR_UVec.cart())[1], np.cross(r_LF.cart(), LF_UVec.cart())[1],
+                              np.cross(r_UR.cart(), UR_UVec.cart())[1], np.cross(r_UF.cart(), UF_UVec.cart())[1],
+                              np.cross(r_T.cart(), Tie_UVec.cart())[1], 0])
+        y_torque_balance = np.array(
+            [-braking_torque * np.sin(self.Tire_Angle*np.pi/180) + lateral*tire_rad*np.cos(self.Tire_Angle*np.pi/180) - np.cross(r_PR.cart(), PR_UVec.cart())[1] * self.PR_Force])
+        # Z Torque Balance
+
+        z_torques = np.array([np.cross(r_LR.cart(), LR_UVec.cart())[2], np.cross(r_LF.cart(), LF_UVec.cart())[2],
+                              np.cross(r_UR.cart(), UR_UVec.cart())[2], np.cross(r_UF.cart(), UF_UVec.cart())[2],
+                              np.cross(r_T.cart(), Tie_UVec.cart())[2], 0])
+        z_torque_balance = np.array([- np.cross(r_PR.cart(), PR_UVec.cart())[2] * self.PR_Force])
+        left_side = np.vstack((x_forces, y_forces, z_forces, x_torques, y_torques, z_torques))
+        right_side = np.concatenate((x_balance, y_balance, z_balance, x_torque_balance, y_torque_balance, z_torque_balance), axis=0)
+        #print(left_side)
+        #print(right_side)
+        forces = np.linalg.solve(left_side, right_side)
+        self.LR_Force = forces[0]
+        self.LF_Force = forces[1]
+        self.UR_Force = forces[2]
+        self.UF_Force = forces[3]
+        self.Tie_Force = forces[4]
+        self.norm_force = forces[5]
+        #print(self.PR_Force)
+        return forces
