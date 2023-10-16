@@ -1,7 +1,7 @@
 import scipy.optimize as opt
 
 from Vector import *
-
+from Graphics import *
 Xaxis = Vec('c', [1, 0, 0])
 Yaxis = Vec('c', [0, 1, 0])
 Zaxis = Vec('c', [0, 0, 1])
@@ -45,6 +45,7 @@ class doubleWishbone:
         else:
             self.PR_Attachment_Offset = Vec('c',
                                             self.PR_Upright_Attachment.cart() - self.CA_LR_Direction.cart() - self.CA_LR_Chassis_Attachment.cart())
+        self.S_Compression = 0
 
         # Tie-rod direction
         self.Tie_Direction = Vec('c', self.Tie_Upright_Attachment.cart() - self.Tie_Rack_Attachment.cart())
@@ -89,7 +90,6 @@ class doubleWishbone:
         self.Tie_Upright = None
         self.Rack_Attach = None
         self.S_Compression_Previous = None
-        self.S_Compression = None
         self.PR_Force = None
         self.Tire_Angle = None
         self.Tire = None
@@ -99,6 +99,7 @@ class doubleWishbone:
         self.UF_Force = None
         self.Tie_Force = None
         self.norm_force = None
+        
     # setting outputs
     def update_arm_pos(self, lower_control_arm_angle, rack, iterations):
 
@@ -203,7 +204,12 @@ class doubleWishbone:
         UF_UVec = self.UF_Arm.normalize()
         Tie_UVec = self.Tie.normalize()
         PR_UVec = self.PR_Arm.normalize()
-        spring_force = self.S_Compression * 35000  # magic number placeholder at the moment
+        shock_speed = (self.S_Compression - self.S_Compression_Previous)*FPS
+        if self.push_pull == 'pull' or self.push_pull =='pl':
+            spring_force = self.S_Compression * 35000 + shock_speed*1 # magic number placeholder at the moment
+        else:
+            spring_force = -self.S_Compression * 35000 + shock_speed*1 # magic number placeholder at the moment
+
         rocker_torque = np.linalg.norm(np.cross(self.Rocker_S_Arm.cart(), self.S_Arm.normalize().cart())) * spring_force
         self.PR_Force = rocker_torque / np.linalg.norm(
             np.cross(self.Rocker_PR_Arm.cart(), self.PR_Arm.normalize().cart()))
@@ -213,8 +219,7 @@ class doubleWishbone:
 
         else:
             r_PR = Vec('c', self.CA_UR_Chassis_Attachment.cart() + self.UR_Arm.cart() + self.PR_Offset.cart() - self.Tire.cart())
-        r_T = Vec('c', self.LR_Attach.cart() + self.LR_Arm.cart() - [divmod(x, 2)[0] for x in
-                                                            self.Upright_Arm.cart()] - self.Tire.cart())
+        r_T = Vec('c', self.LR_Attach.cart() + self.LR_Arm.cart() + self.Tie_Upright.cart() - self.Tire.cart())
         r_LR = Vec('c', self.LR_Attach.cart() + self.LR_Arm.cart() - self.Tire.cart())
         r_LF = Vec('c', self.LF_Attach.cart() + self.LF_Arm.cart() - self.Tire.cart())
         r_UR = Vec('c', self.UR_Attach.cart() + self.UR_Arm.cart() - self.Tire.cart())
@@ -253,7 +258,7 @@ class doubleWishbone:
         z_torque_balance = np.array([- np.cross(r_PR.cart(), PR_UVec.cart())[2] * self.PR_Force])
         left_side = np.vstack((x_forces, y_forces, z_forces, x_torques, y_torques, z_torques))
         right_side = np.concatenate((x_balance, y_balance, z_balance, x_torque_balance, y_torque_balance, z_torque_balance), axis=0)
-        #print(left_side)
+        #print(left_side.round(decimals=5))
         #print(right_side)
         forces = np.linalg.solve(left_side, right_side)
         self.LR_Force = forces[0]
@@ -262,5 +267,7 @@ class doubleWishbone:
         self.UF_Force = forces[3]
         self.Tie_Force = forces[4]
         self.norm_force = forces[5]
+        #print(r_T.cart())
+        #print(Tie_UVec.cart())
         #print(self.PR_Force)
         return forces

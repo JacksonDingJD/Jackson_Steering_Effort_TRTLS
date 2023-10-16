@@ -23,12 +23,13 @@ drag_sensitivity = 0.2
 mouse_drag_x = 0
 mouse_drag_y = 90
 mouse_held = False
-iterations = 10
+iterations = 15
 print(pygame.ver)
-suspension_geometry_right_r = [[0.25, -0.5, 0.4],  # UF_Chassis_Attachment
-                               [0.25, -0.8, 0.4],  # UR_Chassis_Attachment
-                               [0.2, -0.5, 0.1],  # LF_Chassis_Attachment1
-                               [0.2, -0.8, 0.1],  # LR_Chassis_Attachment
+#x is left/right, y is forwards/backwards, z is up/down
+suspension_geometry_right_r = [[0.25, -0.5, 0.3],  # UF_Chassis_Attachment
+                               [0.25, -0.8, 0.3],  # UR_Chassis_Attachment
+                               [0.2, -0.5, 0.15],  # LF_Chassis_Attachment1
+                               [0.2, -0.8, 0.15],  # LR_Chassis_Attachment
                                [0.5, -0.65, 0.3],  # U_Upright_Attachment
                                [0.5, -0.65, 0.1],  # L_Upright_Attachment
                                [0.25, -0.65, 0.5],  # PR_Rocker_Attachment
@@ -40,10 +41,10 @@ suspension_geometry_right_r = [[0.25, -0.5, 0.4],  # UF_Chassis_Attachment
                                [0.2, -0.75, 0.2],  # Tie_Rack_Attachment
                                [0.5, -0.75, 0.2],  # Tie_Upright_Attachment
                                [0.53, -0.65, 0.2]]  # Wheel COM
-suspension_geometry_left_r = [[-0.25, -0.5, 0.4],  # UF_Chassis_Attachment
-                              [-0.25, -0.8, 0.4],  # UR_Chassis_Attachment
-                              [-0.2, -0.5, 0.1],  # LF_Chassis_Attachment1
-                              [-0.2, -0.8, 0.1],  # LR_Chassis_Attachment
+suspension_geometry_left_r = [[-0.25, -0.5, 0.3],  # UF_Chassis_Attachment
+                              [-0.25, -0.8, 0.3],  # UR_Chassis_Attachment
+                              [-0.2, -0.5, 0.15],  # LF_Chassis_Attachment1
+                              [-0.2, -0.8, 0.15],  # LR_Chassis_Attachment
                               [-0.5, -0.65, 0.3],  # U_Upright_Attachment
                               [-0.5, -0.65, 0.1],  # L_Upright_Attachment
                               [-0.25, -0.65, 0.5],  # PR_Rocker_Attachment
@@ -55,32 +56,32 @@ suspension_geometry_left_r = [[-0.25, -0.5, 0.4],  # UF_Chassis_Attachment
                               [-0.2, -0.75, 0.2],  # Tie_Rack_Attachment
                               [-0.5, -0.75, 0.2],  # Tie_Upright_Attachment
                               [-0.53, -0.65, 0.2]]  # Wheel COM
-suspension_geometry_right_fr = [[0.25, 0.8, 0.4],  # UF_Chassis_Attachment
-                                [0.25, 0.5, 0.4],  # UR_Chassis_Attachment
-                                [0.2, 0.8, 0.1],  # LF_Chassis_Attachment1
-                                [0.2, 0.5, 0.1],  # LR_Chassis_Attachment
+suspension_geometry_right_fr = [[0.25, 0.8, 0.3],  # UF_Chassis_Attachment
+                                [0.25, 0.5, 0.3],  # UR_Chassis_Attachment
+                                [0.2, 0.8, 0.15],  # LF_Chassis_Attachment1
+                                [0.2, 0.5, 0.15],  # LR_Chassis_Attachment
                                 [0.5, 0.65, 0.3],  # U_Upright_Attachment
                                 [0.5, 0.65, 0.1],  # L_Upright_Attachment
-                                [0.25, 0.65, 0.1],  # PR_Rocker_Attachment
+                                [0.2, 0.65, 0.1],  # PR_Rocker_Attachment
                                 [0.47, 0.65, 0.28],  # PR_Upright_Attachment
-                                [0.15, 0.65, 0.1],  # S_Rocker_Attachment
-                                [0.1, 0.65, 0.3],  # S_Chassis_Attachment
-                                [0.2, 0.65, 0.2],  # Rocker_Attachment
+                                [0.2, 0.65, 0.2],  # S_Rocker_Attachment
+                                [0.1, 0.65, 0.25],  # S_Chassis_Attachment
+                                [0.15, 0.65, 0.15],  # Rocker_Attachment
                                 [0, 1, 0],  # Rocker_Rotation
                                 [0.2, 0.75, 0.2],  # Tie_Rack_Attachment
                                 [0.5, 0.75, 0.2],  # Tie_Upright_Attachment
                                 [0.53, 0.65, 0.2]]  # Wheel COM
-suspension_geometry_left_fr = [[-0.25, 0.8, 0.4],  # UF_Chassis_Attachment
-                               [-0.25, 0.5, 0.4],  # UR_Chassis_Attachment
-                               [-0.2, 0.8, 0.1],  # LF_Chassis_Attachment1
-                               [-0.2, 0.5, 0.1],  # LR_Chassis_Attachment
+suspension_geometry_left_fr = [[-0.25, 0.8, 0.3],  # UF_Chassis_Attachment
+                               [-0.25, 0.5, 0.3],  # UR_Chassis_Attachment
+                               [-0.2, 0.8, 0.15],  # LF_Chassis_Attachment1
+                               [-0.2, 0.5, 0.15],  # LR_Chassis_Attachment
                                [-0.5, 0.65, 0.3],  # U_Upright_Attachment
                                [-0.5, 0.65, 0.1],  # L_Upright_Attachment
-                               [-0.25, 0.65, 0.1],  # PR_Rocker_Attachment
+                               [-0.2, 0.65, 0.1],  # PR_Rocker_Attachment
                                [-0.47, 0.65, 0.28],  # PR_Upright_Attachment
-                               [-0.15, 0.65, 0.1],  # S_Rocker_Attachment
-                               [-0.1, 0.65, 0.3],  # S_Chassis_Attachment
-                               [-0.2, 0.65, 0.2],  # Rocker_Attachment
+                               [-0.2, 0.65, 0.2],  # S_Rocker_Attachment
+                               [-0.1, 0.65, 0.25],  # S_Chassis_Attachment
+                               [-0.15, 0.65, 0.15],  # Rocker_Attachment
                                [-0, 1, 0],  # Rocker_Rotation
                                [-0.2, 0.75, 0.2],  # Tie_Rack_Attachment should equal steering geometry
                                [-0.5, 0.75, 0.2],  # Tie_Upright_Attachment
@@ -96,9 +97,9 @@ sus_four = doubleWishbone('pl', suspension_geometry_left_fr)
 steer_front = steering(steering_geometry_front, 0.01)
 steer_rear = steering(steering_geometry_rear, 0)
 start_time = pygame.time.get_ticks()
-
+first = 1
 print("init")
-unresult = []
+unresult = np.empty([1,6])
 unresult2=[]
 # mainloop
 run = True
@@ -134,8 +135,8 @@ while run:
 
     current_time = pygame.time.get_ticks()-start_time
     # print(current_time)
-    speed = 2
-    amplitude = 3
+    speed = 4
+    amplitude = 2
     sim_time = (current_time % ((1 / speed) * 6000)) / (1 / speed * 6000)
     sim_time2 = (current_time % ((0.3 / speed) * 6000)) / (0.3 / speed * 6000)
     # print(sim_time)
@@ -168,9 +169,16 @@ while run:
     front_left = sus_four.update_arm_pos(oscillation_time-5, rack_l_fr, iterations)
     rear_right = sus_one.update_arm_pos(oscillation_time+5, rack_r_r, iterations)
     rear_left = sus_two.update_arm_pos(-oscillation_time-5, rack_l_r, iterations)
-    # lat, long, braking, tire_rad
-    unresult.append(sus_three.calculate_forces(500, 500, 200, 0.2))
-    unresult2.append(sus_one.calculate_forces(500, 500, 200, 0.2))
+    # lat, long, braking, tire_radq
+
+
+
+
+
+    unresult=np.vstack((unresult, sus_three.calculate_forces(1000, 0, 0, 0.2)))
+    #sus_three.calculate_forces(-10000, 0, 0, 0.2)
+
+
     suspension_draw(sus_three, window, rot, scale, shift)
     suspension_draw(sus_four, window, rot, scale, shift)
     suspension_draw(sus_one, window, rot, scale, shift)
@@ -188,6 +196,12 @@ while run:
     # note, mesh is necessary to rotate plane to properly show this, as pitch centre is not at 0,0
     pygame.display.flip()
     fpsClock.tick(FPS)
-plt.plot(unresult)
-plt.plot(unresult2)
+unresult = np.delete(unresult, 0, 0)
+unresult = unresult.round(decimals=5)
+unresult = np.transpose(unresult)
+
+print(unresult)
+plt.plot(np.transpose(unresult), linewidth=4)
+plt.legend(["LR", "LF", "UR", "UF", "TIE", "NORMAL"])
+
 plt.show()
