@@ -37,7 +37,7 @@ suspension_geometry_right_r = [[0.25, -0.5, 0.3],  # UF_Chassis_Attachment
                                [0.15, -0.65, 0.5],  # S_Rocker_Attachment
                                [0.1, -0.65, 0.35],  # S_Chassis_Attachment
                                [0.2, -0.65, 0.45],  # Rocker_Attachment
-                               [0, 1, 0],  # Rocker_Rotation
+                               [0.2, -0.75, 0.45],  # Rocker_Rotation
                                [0.2, -0.75, 0.2],  # Tie_Rack_Attachment
                                [0.5, -0.75, 0.2],  # Tie_Upright_Attachment
                                [0.53, -0.65, 0.2]]  # Wheel COM
@@ -52,7 +52,7 @@ suspension_geometry_left_r = [[-0.25, -0.5, 0.3],  # UF_Chassis_Attachment
                               [-0.15, -0.65, 0.5],  # S_Rocker_Attachment
                               [-0.1, -0.65, 0.35],  # S_Chassis_Attachment
                               [-0.2, -0.65, 0.45],  # Rocker_Attachment
-                              [-0, 1, 0],  # Rocker_Rotation
+                              [-0.2, -0.75, 0.45],  # Rocker_Rotation
                               [-0.2, -0.75, 0.2],  # Tie_Rack_Attachment
                               [-0.5, -0.75, 0.2],  # Tie_Upright_Attachment
                               [-0.53, -0.65, 0.2]]  # Wheel COM
@@ -67,7 +67,7 @@ suspension_geometry_right_fr = [[0.25, 0.8, 0.3],  # UF_Chassis_Attachment
                                 [0.2, 0.65, 0.2],  # S_Rocker_Attachment
                                 [0.1, 0.65, 0.25],  # S_Chassis_Attachment
                                 [0.15, 0.65, 0.15],  # Rocker_Attachment
-                                [0, 1, 0],  # Rocker_Rotation
+                                [0.15, 0.75, 0.15],  # Rocker_Rotation
                                 [0.2, 0.75, 0.2],  # Tie_Rack_Attachment
                                 [0.5, 0.75, 0.2],  # Tie_Upright_Attachment
                                 [0.53, 0.65, 0.2]]  # Wheel COM
@@ -82,7 +82,7 @@ suspension_geometry_left_fr = [[-0.25, 0.8, 0.3],  # UF_Chassis_Attachment
                                [-0.2, 0.65, 0.2],  # S_Rocker_Attachment
                                [-0.1, 0.65, 0.25],  # S_Chassis_Attachment
                                [-0.15, 0.65, 0.15],  # Rocker_Attachment
-                               [-0, 1, 0],  # Rocker_Rotation
+                               [-0.15, 0.75, 0.15],  # Rocker_Rotation
                                [-0.2, 0.75, 0.2],  # Tie_Rack_Attachment should equal steering geometry
                                [-0.5, 0.75, 0.2],  # Tie_Upright_Attachment
                                [-0.53, 0.65, 0.2]]  # Wheel COM

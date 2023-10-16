@@ -25,7 +25,7 @@ class doubleWishbone:
         self.S_Rocker_Attachment = Vec('c', geometry[8])
         self.S_Chassis_Attachment = Vec('c', geometry[9])
         self.Rocker_Attachment = Vec('c', geometry[10])
-        self.Rocker_Rotation = Vec('c', geometry[11])
+        self.Rocker_Attachment2 = Vec('c', geometry[11])
         self.Tie_Rack_Attachment = Vec('c', geometry[12])
         self.Tie_Upright_Attachment = Vec('c', geometry[13])
         self.Wheel_COM = Vec('c', geometry[14])
@@ -35,6 +35,8 @@ class doubleWishbone:
         self.CA_LF_Direction = Vec('c', self.CA_L_Upright_Attachment.cart() - self.CA_LF_Chassis_Attachment.cart())
         self.CA_LR_Direction = Vec('c', self.CA_L_Upright_Attachment.cart() - self.CA_LR_Chassis_Attachment.cart())
         # Pull/Push-rod, Rocker, and Spring direction
+        self.Rocker_Rotation = Vec('c', self.Rocker_Attachment2.cart() - self.Rocker_Attachment.cart()).normalize()
+
         self.PR_Direction = Vec('c', self.PR_Upright_Attachment.cart() - self.PR_Rocker_Attachment.cart())
         self.S_Direction = Vec('c', self.S_Chassis_Attachment.cart() - self.S_Rocker_Attachment.cart())
         self.Rocker_S_Direction = Vec('c', self.S_Rocker_Attachment.cart() - self.Rocker_Attachment.cart())
