@@ -29,6 +29,7 @@ class doubleWishbone:
         self.Tie_Rack_Attachment = Vec('c', geometry[12])
         self.Tie_Upright_Attachment = Vec('c', geometry[13])
         self.Wheel_COM = Vec('c', geometry[14])
+        self.Wheel_Spindle = Vec('c', geometry[15])
         # These are the direction of each of the control arms
         self.CA_UF_Direction = Vec('c', self.CA_U_Upright_Attachment.cart() - self.CA_UF_Chassis_Attachment.cart())
         self.CA_UR_Direction = Vec('c', self.CA_U_Upright_Attachment.cart() - self.CA_UR_Chassis_Attachment.cart())
@@ -60,8 +61,10 @@ class doubleWishbone:
         self.Tie_Upright_Attachment_Direction = Vec('c',
                                                     self.Tie_Upright_Attachment.cart() - self.CA_L_Upright_Attachment.cart())
         # Tire COM
+        self.Spindle_Ratio = -(Vec('c', (self.Wheel_Spindle.cart()-self.CA_L_Upright_Attachment.cart())).norm() - self.Upright_Upper_Lower_Attachment_Vector.norm())/self.Upright_Upper_Lower_Attachment_Vector.norm()
         self.Tire_Direction = Vec('c',
                                   self.Wheel_COM.cart() - self.CA_LF_Direction.cart() - self.CA_LF_Chassis_Attachment.cart())
+
         self.set_min_angle = -20
         self.set_max_angle = 20
         self.set_min_rocker_angle = -50
@@ -193,10 +196,12 @@ class doubleWishbone:
         self.Rocker_PR_Arm = self.Rocker_PR_Direction.rotate(self.Rocker_Rotation.normalize(), rocker_angle)
         self.S_Arm = S_Vector
         self.Tie = Tie_Vector
+        self.Spindle = Vec('c', self.Upright_Arm.cart()*self.Spindle_Ratio)
         self.Tie_Upright = Tie_Upright_Vector.rotate(Upright_Vector.normalize(), steering_angle)
+
         self.Tire_Angle = steering_angle
         self.Rack_Attach = rack
-        self.Tire = Vec('c', self.CA_LF_Chassis_Attachment.cart() + self.LF_Arm.cart() + self.Tire_Direction.cart())
+        self.Tire = Vec('c', self.CA_LF_Chassis_Attachment.cart() + self.LF_Arm.cart() +self.Tire_Direction.rotate(Upright_Vector.normalize(), steering_angle).cart())
         return self.LF_Attach.cart() + self.LF_Arm.cart()
 
     def calculate_forces(self, lateral, longitudinal, braking_torque, tire_rad):
