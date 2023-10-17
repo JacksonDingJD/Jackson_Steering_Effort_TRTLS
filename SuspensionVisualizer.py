@@ -12,16 +12,20 @@ def suspension_draw(suspension, window, rot, scale, shift):
     # Push-rod drawing
     if suspension.push_pull == 'push' or suspension.push_pull == 'ps':
         pygame.draw.line(window, SALMON,
-                         suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
+                         suspension.LR_Attach.view(
+                             rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
                          + suspension.PR_Offset.view(rot, scale, [0, 0]),
-                         suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
+                         suspension.LR_Attach.view(
+                             rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
                          + suspension.PR_Offset.view(rot, scale, [0, 0]) - suspension.PR_Arm.view(rot, scale, [0, 0]),
                          width=5)
     else:
         pygame.draw.line(window, SALMON,
-                         suspension.UR_Attach.view(rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0])
+                         suspension.UR_Attach.view(
+                             rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0])
                          + suspension.PR_Offset.view(rot, scale, [0, 0]),
-                         suspension.UR_Attach.view(rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0])
+                         suspension.UR_Attach.view(
+                             rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0])
                          + suspension.PR_Offset.view(rot, scale, [0, 0]) - suspension.PR_Arm.view(rot, scale, [0, 0]),
                          width=5)
     # Rocker Drawing
@@ -44,19 +48,25 @@ def suspension_draw(suspension, window, rot, scale, shift):
                      suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0]), width=5)
     # upright drawing
     pygame.draw.line(window, LIME,
-                     suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0]),
-                     suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
+                     suspension.LR_Attach.view(
+                         rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0]),
+                     suspension.LR_Attach.view(
+                         rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
                      - suspension.Upright_Arm.view(rot, scale, [0, 0]), width=5)
     # push-rod offset drawing
     if suspension.push_pull == 'push' or suspension.push_pull == 'ps':
         pygame.draw.line(window, SKY,
-                         suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0]),
-                         suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
+                         suspension.LR_Attach.view(
+                             rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0]),
+                         suspension.LR_Attach.view(
+                             rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
                          + suspension.PR_Offset.view(rot, scale, [0, 0]), width=5)
     else:
         pygame.draw.line(window, SKY,
-                         suspension.UR_Attach.view(rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0]),
-                         suspension.UR_Attach.view(rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0])
+                         suspension.UR_Attach.view(
+                             rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0]),
+                         suspension.UR_Attach.view(
+                             rot, scale, shift) + suspension.UR_Arm.view(rot, scale, [0, 0])
                          + suspension.PR_Offset.view(rot, scale, [0, 0]), width=5)
 
     # Spring drawing
@@ -65,15 +75,18 @@ def suspension_draw(suspension, window, rot, scale, shift):
 
     # Tie drawing
 
-    pygame.draw.line(window, WHITE, suspension.Rack_Attach.view(rot, scale, shift),
-                     suspension.Rack_Attach.view(rot, scale, shift) +
+    pygame.draw.line(window, WHITE, suspension.Tie_Rack_Direction.view(rot, scale, shift),
+                     suspension.Tie_Rack_Direction.view(rot, scale, shift) +
                      suspension.Tie.view(rot, scale, [0, 0]), width=5)
     pygame.draw.line(window, LIME, suspension.LR_Attach.view(rot, scale, shift) +
-                     suspension.LR_Arm.view(rot, scale, [0, 0]) - suspension.Spindle.view(rot, scale, [0, 0]),
-                     suspension.LR_Attach.view(rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
+                     suspension.LR_Arm.view(
+                         rot, scale, [0, 0]) - suspension.Spindle.view(rot, scale, [0, 0]),
+                     suspension.LR_Attach.view(
+                         rot, scale, shift) + suspension.LR_Arm.view(rot, scale, [0, 0])
                      + suspension.Tie_Upright.view(rot, scale, [0, 0]), width=5)
 
-    #Tire position drawing
+    # Tire position drawing
     pygame.draw.line(window, LIME, suspension.LR_Attach.view(rot, scale, shift) +
-                     suspension.LR_Arm.view(rot, scale, [0, 0]) - suspension.Spindle.view(rot, scale, [0, 0]),
+                     suspension.LR_Arm.view(
+                         rot, scale, [0, 0]) - suspension.Spindle.view(rot, scale, [0, 0]),
                      suspension.Tire.view(rot, scale, shift), width=5)
