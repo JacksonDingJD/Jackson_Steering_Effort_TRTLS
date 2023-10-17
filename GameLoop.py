@@ -240,7 +240,7 @@ while run:
     rear_left = sus_two.update_arm_pos(-oscillation_time, iterations)
     # lat, long, braking, tire_radq
     unresult = np.vstack(
-        (unresult, sus_three.calculate_forces(0, 0, 0, 0.2)))
+        (unresult, sus_three.calculate_forces(500, 500, 200, 0.2)))
     # note, mesh is necessary to rotate plane to properly show this, as pitch centre is not at 0,0
     roll_angle = (
         np.arctan((rear_left[2] - rear_right[2]) /
