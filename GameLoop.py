@@ -5,6 +5,7 @@ from Steering import *
 from SteeringVisualizer import *
 from Suspension import *
 from SuspensionVisualizer import *
+from IO import *
 
 WINDOW_SURFACE = pygame.HWSURFACE | pygame.DOUBLEBUF | pygame.RESIZABLE
 fpsClock = pygame.time.Clock()
@@ -33,7 +34,8 @@ print(pygame.ver)
 # note that suspension geometry feeds into steering geometry too
 # feel free to remove these comments/make better ones
 suspension_geometry_right_r = [
-    [0.25, -0.5, 0.3],  # UF_Chassis_Attachment      Upper CA front chassis
+    # UF_Chassis_Attachment      Upper CA front chassis
+    [0.25, -0.5, 0.3],  
     # UR_Chassis_Attachment      Upper CA rear chassis
     [0.25, -0.8, 0.3],
     # LF_Chassis_Attachment      Lower CA front chassis
@@ -62,8 +64,9 @@ suspension_geometry_right_r = [
     [0.5, -0.75, 0.2],
     # Wheel_COM                 Wheel centre point
     [0.53, -0.65, 0.2],
+    # Wheel_Spindle              Wheel spindle point
     [0.5, -0.65, 0.2],
-]  # Wheel_Spindle              Wheel spindle point
+]  
 suspension_geometry_left_r = [
     [-0.25, -0.5, 0.3],  # UF_Chassis_Attachment
     [-0.25, -0.8, 0.3],  # UR_Chassis_Attachment
