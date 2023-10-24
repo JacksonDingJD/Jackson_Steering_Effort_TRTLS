@@ -29,102 +29,11 @@ mouse_drag_y = 0
 mouse_held = False
 iterations = 15
 print(pygame.ver)
-# x is left/right, y is forwards/backwards, z is up/down
-# note this may (is probably) different from what is in suspension cad. Also not sure if it's in inches or cm or whatever, so that should be checked
-# note that suspension geometry feeds into steering geometry too
-# feel free to remove these comments/make better ones
-suspension_geometry_right_r = [
-    # UF_Chassis_Attachment      Upper CA front chassis
-    [0.25, -0.5, 0.3],  
-    # UR_Chassis_Attachment      Upper CA rear chassis
-    [0.25, -0.8, 0.3],
-    # LF_Chassis_Attachment      Lower CA front chassis
-    [0.2, -0.5, 0.12],
-    # LR_Chassis_Attachment      Lower CA rear chassis
-    [0.2, -0.8, 0.12],
-    # U_Upright_Attachment       Upper CA upright
-    [0.5, -0.65, 0.3],
-    # L_Upright_Attachment       Lower CA upright
-    [0.5, -0.65, 0.1],
-    # PR_Rocker_Attachment      Push rod rocker end
-    [0.25, -0.65, 0.5],
-    # PR_Upright_Attachment    Push rod CA end
-    [0.47, -0.65, 0.12],
-    # S_Rocker_Attachment       Damper rocker end
-    [0.15, -0.65, 0.5],
-    # S_Chassis_Attachment      Damper chassis end
-    [0.1, -0.65, 0.35],
-    # Rocker_Attachment         Rocker axis 1st point
-    [0.2, -0.65, 0.45],
-    # Rocker_Attachment2        Rocker axis 2nd point
-    [0.2, -0.75, 0.45],
-    # Tie_Rack_Attachment        Track Rod chassis end
-    [0.2, -0.75, 0.2],
-    # Tie_Upright_Attachment     Track rod upright end
-    [0.5, -0.75, 0.2],
-    # Wheel_COM                 Wheel centre point
-    [0.53, -0.65, 0.2],
-    # Wheel_Spindle              Wheel spindle point
-    [0.5, -0.65, 0.2],
-]  
-suspension_geometry_left_r = [
-    [-0.25, -0.5, 0.3],  # UF_Chassis_Attachment
-    [-0.25, -0.8, 0.3],  # UR_Chassis_Attachment
-    [-0.2, -0.5, 0.12],  # LF_Chassis_Attachment
-    [-0.2, -0.8, 0.12],  # LR_Chassis_Attachment
-    [-0.5, -0.65, 0.3],  # U_Upright_Attachment
-    [-0.5, -0.65, 0.1],  # L_Upright_Attachment
-    [-0.25, -0.65, 0.5],  # PR_Rocker_Attachment
-    [-0.47, -0.65, 0.12],  # PR_Upright_Attachment
-    [-0.15, -0.65, 0.5],  # S_Rocker_Attachment
-    [-0.1, -0.65, 0.35],  # S_Chassis_Attachment
-    [-0.2, -0.65, 0.45],  # Rocker_Attachment
-    [-0.2, -0.75, 0.45],  # Rocker_Attachment2
-    [-0.2, -0.75, 0.2],  # Tie_Rack_Attachment
-    [-0.5, -0.75, 0.2],  # Tie_Upright_Attachment
-    [-0.53, -0.65, 0.2],  # Wheel_COM
-    [-0.5, -0.65, 0.2],
-]  # Wheel_Spindle
-suspension_geometry_right_fr = [
-    [0.25, 0.8, 0.3],  # UF_Chassis_Attachment
-    [0.25, 0.5, 0.3],  # UR_Chassis_Attachment
-    [0.2, 0.8, 0.12],  # LF_Chassis_Attachment
-    [0.2, 0.5, 0.12],  # LR_Chassis_Attachment
-    [0.5, 0.65, 0.3],  # U_Upright_Attachment
-    [0.5, 0.65, 0.1],  # L_Upright_Attachment
-    [0.2, 0.65, 0.1],  # PR_Rocker_Attachment
-    [0.47, 0.65, 0.28],  # PR_Upright_Attachment
-    [0.2, 0.65, 0.2],  # S_Rocker_Attachment
-    [0.1, 0.65, 0.25],  # S_Chassis_Attachment
-    [0.15, 0.65, 0.15],  # Rocker_Attachment
-    [0.15, 0.75, 0.15],  # Rocker_Attachment2
-    [0.2, 0.75, 0.2],  # Tie_Rack_Attachment
-    [0.5, 0.75, 0.2],  # Tie_Upright_Attachment
-    [0.53, 0.65, 0.2],  # Wheel_COM
-    [0.5, 0.65, 0.2],
-]  # Wheel_Spindle
-suspension_geometry_left_fr = [
-    [-0.25, 0.8, 0.3],  # UF_Chassis_Attachment
-    [-0.25, 0.5, 0.3],  # UR_Chassis_Attachment
-    [-0.2, 0.8, 0.12],  # LF_Chassis_Attachment
-    [-0.2, 0.5, 0.12],  # LR_Chassis_Attachment
-    [-0.5, 0.65, 0.3],  # U_Upright_Attachment
-    [-0.5, 0.65, 0.1],  # L_Upright_Attachment
-    [-0.2, 0.65, 0.1],  # PR_Rocker_Attachment
-    [-0.47, 0.65, 0.28],  # PR_Upright_Attachment
-    [-0.2, 0.65, 0.2],  # S_Rocker_Attachment
-    [-0.1, 0.65, 0.25],  # S_Chassis_Attachment
-    [-0.15, 0.65, 0.15],  # Rocker_Attachment
-    [-0.15, 0.75, 0.15],  # Rocker_Attachment2
-    # Tie_Rack_Attachment should equal steering geometry
-    [-0.2, 0.75, 0.2],
-    [-0.5, 0.75, 0.2],  # Tie_Upright_Attachment
-    [-0.53, 0.65, 0.2],  # Wheel_COM
-    [-0.5, 0.65, 0.2],
-]  # Wheel_Spindle
+
+suspension_geometry_right_f, suspension_geometry_left_f, suspension_geometry_right_r, suspension_geometry_left_r = get_geometry()
 steering_geometry_front = [
-    suspension_geometry_left_fr[12],  # left side rack
-    suspension_geometry_right_fr[12],
+    suspension_geometry_left_f[12],  # left side rack
+    suspension_geometry_right_f[12],
 ]  # right side rack
 steering_geometry_rear = [
     suspension_geometry_left_r[12],  # left side rack
@@ -134,8 +43,8 @@ steer_front = steering(steering_geometry_front, 0.01)
 steer_rear = steering(steering_geometry_rear, 0)
 sus_one = doubleWishbone("ps", suspension_geometry_right_r, steer_rear)
 sus_two = doubleWishbone("ps", suspension_geometry_left_r, steer_rear)
-sus_three = doubleWishbone("pl", suspension_geometry_right_fr, steer_front)
-sus_four = doubleWishbone("pl", suspension_geometry_left_fr, steer_front)
+sus_three = doubleWishbone("pl", suspension_geometry_right_f, steer_front)
+sus_four = doubleWishbone("pl", suspension_geometry_left_f, steer_front)
 start_time = pygame.time.get_ticks()
 first = 1
 print("init")
@@ -223,8 +132,8 @@ while run:
 
     # draw suspension
     body_draw(
-        suspension_geometry_left_fr,
-        suspension_geometry_right_fr,
+        suspension_geometry_left_f,
+        suspension_geometry_right_f,
         suspension_geometry_left_r,
         suspension_geometry_right_r,
         BLUE,
