@@ -7,7 +7,7 @@ client = gspread.authorize(creds)
 
 def get_geometry():
     sheet = client.open("REV 9 Suspension")
-    worksheet = sheet.worksheet("Hardpoints I/O")
+    worksheet = sheet.worksheet("Hardpoints I/O in (m)")
     right_f = []
     left_f = []
     right_r = []
@@ -22,7 +22,7 @@ def get_geometry():
     for i in range(len(fx)):
         if fx[i] and fy[i] and fz[i]:
             right_f.append([float(fx[i]), float(fy[i]), float(fz[i])])
-            left_f.append([float(fx[i]), float(fy[i]), float(fz[i])])
+            left_f.append([-float(fx[i]), float(fy[i]), float(fz[i])])
         else:
             right_f.append(None)
             left_f.append(None)

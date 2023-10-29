@@ -6,6 +6,7 @@ from SteeringVisualizer import *
 from Suspension import *
 from SuspensionVisualizer import *
 from IO import *
+from GameLoopTools import *
 
 WINDOW_SURFACE = pygame.HWSURFACE | pygame.DOUBLEBUF | pygame.RESIZABLE
 fpsClock = pygame.time.Clock()
@@ -41,8 +42,8 @@ steering_geometry_rear = [
 ]  # right side rack
 steer_front = steering(steering_geometry_front, 0.01)
 steer_rear = steering(steering_geometry_rear, 0)
-sus_one = doubleWishbone("ps", suspension_geometry_right_r, steer_rear)
-sus_two = doubleWishbone("ps", suspension_geometry_left_r, steer_rear)
+sus_one = doubleWishbone("pl", suspension_geometry_right_r, steer_rear)
+sus_two = doubleWishbone("pl", suspension_geometry_left_r, steer_rear)
 sus_three = doubleWishbone("pl", suspension_geometry_right_f, steer_front)
 sus_four = doubleWishbone("pl", suspension_geometry_left_f, steer_front)
 start_time = pygame.time.get_ticks()
@@ -89,12 +90,9 @@ while run:
 
     # timer and oscillations driver
     current_time = pygame.time.get_ticks() - start_time
-    speed = 4
-    amplitude = 3
-    sim_time = (current_time % ((1 / speed) * 6000)) / (1 / speed * 6000)
-    sim_time2 = (current_time % ((0.3 / speed) * 6000)) / (0.3 / speed * 6000)
-    oscillation_time = amplitude * (np.absolute(sim_time * 4 - 2) - 1)
-    oscillation_time2 = amplitude / 5 * (np.absolute(sim_time2 * 4 - 2) - 1)
+    # speed amplitude shift
+    oscillation_time = oscillation_generator(current_time, 5, 3, -5)
+    oscillation_time2 = oscillation_generator(current_time, 8, 1, 0)
     window.fill(DARK_BLUE)
 
     # coordinate axis drawing
@@ -151,8 +149,12 @@ while run:
     rear_right = sus_one.update_arm_pos(oscillation_time, iterations)
     rear_left = sus_two.update_arm_pos(-oscillation_time, iterations)
     # lat, long, braking, tire_radq
+    oscillation_lat = oscillation_generator(current_time, 4, 1900, 0)
+    oscillation_long = oscillation_generator(current_time, 1, 1900, 0)
+    oscillation_brake = oscillation_generator(current_time, 2, 200, 0)
     unresult = np.vstack(
-        (unresult, sus_three.calculate_forces(500, 500, 200, 0.2)))
+        (unresult, sus_three.calculate_forces(oscillation_lat,oscillation_long , oscillation_brake, 0.2)))
+    
     # note, mesh is necessary to rotate plane to properly show this, as pitch centre is not at 0,0
     roll_angle = (
         np.arctan((rear_left[2] - rear_right[2]) /

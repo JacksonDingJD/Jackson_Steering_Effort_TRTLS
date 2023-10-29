@@ -247,10 +247,10 @@ class doubleWishbone:
         PR_UVec = self.PR_Arm.normalize()
         shock_speed = (self.S_Compression - self.S_Compression_Previous)*FPS
         if self.push_pull == 'pull' or self.push_pull == 'pl':
-            spring_force = self.S_Compression * 35000 + shock_speed * \
+            spring_force = self.S_Compression * 65000 + shock_speed * \
                 1000  # magic number placeholder at the moment
         else:
-            spring_force = -self.S_Compression * 35000 - shock_speed * \
+            spring_force = -self.S_Compression * 65000 - shock_speed * \
                 1000  # magic number placeholder at the moment
 
         rocker_torque = np.linalg.norm(np.cross(
