@@ -8,6 +8,16 @@ from SuspensionVisualizer import *
 from IO import *
 from GameLoopTools import *
 
+#temp For Vedansh Only
+#F/R for front/rear
+#everything will print in the terminal
+F_Long = 0
+F_Lat = -2131
+F_Brake = 0
+R_Long = 0
+R_Lat = -2386.63
+R_Brake = 0
+
 WINDOW_SURFACE = pygame.HWSURFACE | pygame.DOUBLEBUF | pygame.RESIZABLE
 fpsClock = pygame.time.Clock()
 
@@ -50,7 +60,7 @@ start_time = pygame.time.get_ticks()
 first = 1
 print("init")
 unresult = np.empty([1, 6])
-unresult2 = []
+unresult2 = np.empty([1, 6])
 # mainloop
 run = True
 while run:
@@ -91,7 +101,7 @@ while run:
     # timer and oscillations driver
     current_time = pygame.time.get_ticks() - start_time
     # speed amplitude shift
-    oscillation_time = oscillation_generator(current_time, 5, 3, -5)
+    oscillation_time = oscillation_generator(current_time, 5, 5, -2)
     oscillation_time2 = oscillation_generator(current_time, 8, 1, 0)
     window.fill(DARK_BLUE)
 
@@ -146,15 +156,21 @@ while run:
 
     front_right = sus_three.update_arm_pos(-oscillation_time, iterations)
     front_left = sus_four.update_arm_pos(oscillation_time, iterations)
-    rear_right = sus_one.update_arm_pos(oscillation_time, iterations)
-    rear_left = sus_two.update_arm_pos(-oscillation_time, iterations)
+    rear_right = sus_one.update_arm_pos(-oscillation_time, iterations)
+    rear_left = sus_two.update_arm_pos(oscillation_time, iterations)
     # lat, long, braking, tire_radq
     oscillation_lat = oscillation_generator(current_time, 4, 1900, 0)
     oscillation_long = oscillation_generator(current_time, 1, 1900, 0)
     oscillation_brake = oscillation_generator(current_time, 2, 200, 0)
+
+
     unresult = np.vstack(
-        (unresult, sus_three.calculate_forces(oscillation_lat,oscillation_long , oscillation_brake, 0.2)))
+        (unresult, sus_three.calculate_forces(F_Long,F_Lat , F_Brake, 0.2)))
     
+    unresult2 = np.vstack(
+        (unresult2, sus_one.calculate_forces(R_Long,R_Lat , R_Brake, 0.2)))
+    
+
     # note, mesh is necessary to rotate plane to properly show this, as pitch centre is not at 0,0
     roll_angle = (
         np.arctan((rear_left[2] - rear_right[2]) /
@@ -190,14 +206,29 @@ while run:
 
 unresult = np.delete(unresult, 0, 0)
 unresult = np.delete(unresult, 0, 0)
+unresult2 = np.delete(unresult2, 0, 0)
+unresult2 = np.delete(unresult2, 0, 0)
 
 unresult = unresult.round(decimals=5)
-unresult = np.transpose(unresult)
+unresult2 = unresult2.round(decimals=5)
 
+unresult = np.transpose(unresult)
+unresult2 = np.transpose(unresult2)
+
+print("FRONT " +" LR: " + str(max(np.abs(unresult[0])))+ " LF: " + str(max(np.abs(unresult[1])))+" UR: " + str(max(np.abs(unresult[2])))+
+      " UF: " + str(max(np.abs(unresult[3])))+" TIE: " + str(max(np.abs(unresult[4])))+" NORMAL: " + str(max(np.abs(unresult[5]))))
+print("REAR " + " LR: " + str(max(np.abs(unresult2[0])))+ " LF: " + str(max(np.abs(unresult2[1])))+" UR: " + str(max(np.abs(unresult2[2])))+
+      " UF: " + str(max(np.abs(unresult2[3])))+" TIE: " + str(max(np.abs(unresult2[4])))+" NORMAL: " + str(max(np.abs(unresult2[5]))))
 # print(unresult)
 plt.style.use('tableau-colorblind10')
 plt.plot(np.transpose(unresult), linewidth=4)
 plt.legend(["LR", "LF", "UR", "UF", "TIE", "NORMAL"])
+plt.title("Front")
+plt.show()
+plt.close()
+plt.plot(np.transpose(unresult2), linewidth=4)
+plt.legend(["LR", "LF", "UR", "UF", "TIE", "NORMAL"])
+plt.title("Rear")
 plt.show()
 plt.close()
 print("Program Complete")
