@@ -11,12 +11,44 @@ from GameLoopTools import *
 #temp For Vedansh Only
 #F/R for front/rear
 #everything will print in the terminal
-F_Long = 0
-F_Lat = -2131
-F_Brake = 0
-R_Long = 0
-R_Lat = -2386.63
-R_Brake = 0
+
+# Braking Loads
+F_Long = 1646.3
+F_Lat = 0
+F_Brake = -329.3
+R_Long = -1215.3
+R_Lat = 0
+R_Brake = -243.1
+
+# Acceleration Loads
+# F_Long = 0
+# F_Lat = 0
+# F_Brake = 0
+# R_Long = -2290.9
+# R_Lat = 0
+# R_Brake = 0
+
+# Lateral Loads
+# F_Long = 0
+# F_Lat = -1833.6
+# F_Brake = 0
+# R_Long = 0
+# R_Lat = -2054.6
+# R_Brake = 0
+
+# 70% Loads
+# F_Long = 1152.4
+# F_Lat = -1283.5
+# F_Brake = -230.5
+# R_Long = 0
+# R_Lat = 0
+# R_Brake = 0
+
+front_subtitle = "Front" + " Braking"
+rear_subtitle = "Rear" + " Braking"
+
+front_title = "Braking @ 1.7G MAX + Full Braking Torque"
+rear_title = front_title
 
 WINDOW_SURFACE = pygame.HWSURFACE | pygame.DOUBLEBUF | pygame.RESIZABLE
 fpsClock = pygame.time.Clock()
@@ -221,14 +253,16 @@ print("REAR " + " LR: " + str(max(np.abs(unresult2[0])))+ " LF: " + str(max(np.a
       " UF: " + str(max(np.abs(unresult2[3])))+" TIE: " + str(max(np.abs(unresult2[4])))+" NORMAL: " + str(max(np.abs(unresult2[5]))))
 # print(unresult)
 plt.style.use('tableau-colorblind10')
-plt.plot(np.transpose(unresult), linewidth=4)
+plt.plot(np.transpose(unresult), linewidth=3)
 plt.legend(["LR", "LF", "UR", "UF", "TIE", "NORMAL"])
-plt.title("Front")
+plt.title(front_title)
+plt.suptitle(front_subtitle)
 plt.show()
 plt.close()
-plt.plot(np.transpose(unresult2), linewidth=4)
+plt.plot(np.transpose(unresult2), linewidth=3)
 plt.legend(["LR", "LF", "UR", "UF", "TIE", "NORMAL"])
-plt.title("Rear")
+plt.title(rear_title)
+plt.suptitle(rear_subtitle)
 plt.show()
 plt.close()
 print("Program Complete")
