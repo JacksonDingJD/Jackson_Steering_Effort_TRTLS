@@ -6,7 +6,7 @@ class CarBody:
 
   def __init__(self, m, mi, pos, vel, acc, apos, avel, aacc):
     self.m = m
-    self.mi = mi
+    self.mi = numpy.array(mi)
     self.pos = numpy.array(pos)
     self.vel = numpy.array(vel)
     self.acc = numpy.array(acc)
