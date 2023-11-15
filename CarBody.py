@@ -18,9 +18,7 @@ class CarBody:
     xaccel, yaccel, zaccel = 0,0,0
     axacc, ayacc, azacc = 0,0,0
     for f in forces:
-      tvec = numpy.cross([f.ip[0]-self.pos[0],
-                             f.ip[1]-self.pos[1],
-                             f.ip[2]-self.pos[2]],
+      tvec = numpy.cross([f.ip[0],f.ip[1],f.ip[2]],
                             [f.f[0], f.f[1], f.f[2]])
       xaccel += f.f[0]/self.m
       yaccel += f.f[1]/self.m
