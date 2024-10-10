@@ -6,8 +6,17 @@ creds = Credentials.from_service_account_file('google_service_account.json', sco
 client = gspread.authorize(creds)
 
 def get_geometry():
-    sheet = client.open("REV 9 Suspension")
-    worksheet = sheet.worksheet("Hardpoints I/O in (m)")
+    sheet_name = "REV X Suspension/Structures"
+    worksheet_name = "Hardpoints I/O in (m)"
+    check_sheet_val = "livethedream1"
+    check_val_col = 13
+
+    sheet = client.open(sheet_name)
+    worksheet = sheet.worksheet(worksheet_name)
+    print(f"Successfully Pulled Values from {sheet_name} with key: {key}"
+          if (key := worksheet.col_values(check_val_col)[0]) == check_sheet_val else 
+          f"Failed with key: {key}")
+    
     right_f = []
     left_f = []
     right_r = []
