@@ -12,6 +12,11 @@ from GameLoopTools import *
 #F/R for front/rear
 #everything will print in the terminal
 
+# G's of Acceleration
+BRAKING_LONG = 1.7
+ACCEL_LONG = BRAKING_LONG
+CORNERING_LAT = 1.7
+
 # Braking Loads
 F_Long = 1646.3
 F_Lat = 0
@@ -19,6 +24,8 @@ F_Brake = -329.3
 R_Long = -1215.3
 R_Lat = 0
 R_Brake = -243.1
+load_case = " Braking"
+title = f"Braking @ {BRAKING_LONG}G MAX + Full Braking Torque"
 
 # Acceleration Loads
 # F_Long = 0
@@ -27,6 +34,8 @@ R_Brake = -243.1
 # R_Long = -2290.9
 # R_Lat = 0
 # R_Brake = 0
+# lc = " Acceleration"
+# title = f"Accel @ {ACCEL_LONG}G MAX"
 
 # Lateral Loads
 # F_Long = 0
@@ -35,6 +44,8 @@ R_Brake = -243.1
 # R_Long = 0
 # R_Lat = -2054.6
 # R_Brake = 0
+# lc = " Lateral"
+# title = f"Cornering @ {CORNERING_LAT}G MAX"
 
 # 70% Loads
 # F_Long = 1152.4
@@ -43,11 +54,14 @@ R_Brake = -243.1
 # R_Long = 0
 # R_Lat = 0
 # R_Brake = 0
+# lc = " 70%"
+# title = f"Braking @ {BRAKING_LONG}G (70%) + Cornering @ {CORNERING_LAT}G (70%)"
 
-front_subtitle = "Front" + " Braking"
-rear_subtitle = "Rear" + " Braking"
 
-front_title = "Braking @ 1.7G MAX + Full Braking Torque"
+front_subtitle = "Front" + load_case
+rear_subtitle = "Rear" + load_case
+
+front_title = title
 rear_title = front_title
 
 WINDOW_SURFACE = pygame.HWSURFACE | pygame.DOUBLEBUF | pygame.RESIZABLE
