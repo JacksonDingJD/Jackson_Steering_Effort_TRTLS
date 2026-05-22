@@ -12,51 +12,61 @@ from GameLoopTools import *
 #F/R for front/rear
 #everything will print in the terminal
 
-# G's of Acceleration
-BRAKING_LONG = 1.7
-ACCEL_LONG = BRAKING_LONG
-CORNERING_LAT = 1.7
+# ── Simplified Lateral Load Transfer Parameters ───────────────────────────────
+# TODO: replace placeholder values with actual vehicle data before final analysis
+TOTAL_MASS        = 273.20322    # kg  — car + driver (placeholder)
+CG_HEIGHT         = 0.288544   # m   — CG height above ground (placeholder)
+FRONT_WEIGHT_DIST = 0.45   # fraction of total weight on front axle (placeholder)
+FRONT_TRACK       = 1.18364   # m   — front track width (placeholder)
+# REAR_TRACK      = 1.1684   # m   — rear track width (placeholder, not needed for front-only analysis)
+# WHEELBASE       = 1.57   # m   (placeholder, not needed for simplified model)
+
+CORNERING_LAT = 1.8  # G's lateral acceleration
+
+# Simplified lateral load transfer:
+#   Front axle lateral force = mass * ay * front_weight_fraction
+#   Outer corner assumed to carry full front axle lateral force (worst-case)
+ay = CORNERING_LAT * 9.81
+F_Lat = -(TOTAL_MASS * ay * FRONT_WEIGHT_DIST)  # N, negative = inward toward car centre
+
+# Pure cornering — no braking or acceleration
+F_Long  = 0
+F_Brake = 0
+R_Long  = 0
+R_Lat   = 0
+R_Brake = 0
+
+# ── Original load cases preserved for reference ───────────────────────────────
+# BRAKING_LONG = 1.8
+# ACCEL_LONG = BRAKING_LONG
 
 # Braking Loads
-F_Long = 1646.3
-F_Lat = 0
-F_Brake = -329.3
-R_Long = -1215.3
-R_Lat = 0
-R_Brake = -243.1
-load_case = " Braking"
-title = f"Braking @ {BRAKING_LONG}G MAX + Full Braking Torque"
+# F_Long = 1775.03; F_Lat = 0; F_Brake = -355.01
+# R_Long = 1206.22; R_Lat = 0; R_Brake = -241.24
+# load_case = " Braking"
+# title = f"Braking @ {BRAKING_LONG}G MAX + Full Braking Torque"
 
 # Acceleration Loads
-# F_Long = 0
-# F_Lat = 0
-# F_Brake = 0
-# R_Long = -2290.9
-# R_Lat = 0
-# R_Brake = 0
-# lc = " Acceleration"
+# F_Long = 0; F_Lat = 0; F_Brake = 0
+# R_Long = -1628.11; R_Lat = 0; R_Brake = 0
+# load_case = " Acceleration"
 # title = f"Accel @ {ACCEL_LONG}G MAX"
 
 # Lateral Loads
-# F_Long = 0
-# F_Lat = -1833.6
-# F_Brake = 0
-# R_Long = 0
-# R_Lat = -2054.6
-# R_Brake = 0
-# lc = " Lateral"
+# F_Long = 0; F_Lat = -3615.10; F_Brake = 0
+# R_Long = 0; R_Lat = -3877.49; R_Brake = 0
+# load_case = " Lateral"
 # title = f"Cornering @ {CORNERING_LAT}G MAX"
 
-# 70% Loads
-# F_Long = 1152.4
-# F_Lat = -1283.5
-# F_Brake = -230.5
-# R_Long = 0
-# R_Lat = 0
-# R_Brake = 0
-# lc = " 70%"
+# 70% Combined Loads
+# F_Long = 1242.52; F_Lat = -2530.57; F_Brake = -248.50
+# R_Long = 0; R_Lat = 0; R_Brake = 0
+# load_case = " 70%"
 # title = f"Braking @ {BRAKING_LONG}G (70%) + Cornering @ {CORNERING_LAT}G (70%)"
+# ─────────────────────────────────────────────────────────────────────────────
 
+load_case = " Pure Cornering"
+title = f"Steering Effort Analysis — {CORNERING_LAT}G Cornering (Simplified LTT)"
 
 front_subtitle = "Front" + load_case
 rear_subtitle = "Rear" + load_case
@@ -147,8 +157,9 @@ while run:
     # timer and oscillations driver
     current_time = pygame.time.get_ticks() - start_time
     # speed amplitude shift
-    oscillation_time = oscillation_generator(current_time, 5, 5, -2)
-    oscillation_time2 = oscillation_generator(current_time, 8, 1, 0)
+    # oscillation_time = oscillation_generator(current_time, 5, 5, -2)  # bump/droop — disabled for steering effort analysis
+    oscillation_time = 0  # suspension frozen at design ride height
+    oscillation_time2 = oscillation_generator(current_time, 8, 2.2098, 0)
     window.fill(DARK_BLUE)
 
     # coordinate axis drawing
@@ -205,14 +216,20 @@ while run:
     rear_right = sus_one.update_arm_pos(-oscillation_time, iterations)
     rear_left = sus_two.update_arm_pos(oscillation_time, iterations)
     # lat, long, braking, tire_radq
-    oscillation_lat = oscillation_generator(current_time, 4, 1900, 0)
-    oscillation_long = oscillation_generator(current_time, 1, 1900, 0)
-    oscillation_brake = oscillation_generator(current_time, 2, 200, 0)
+    # oscillation_lat = oscillation_generator(current_time, 4, 1900, 0)
+    # oscillation_long = oscillation_generator(current_time, 1, 1900, 0)
+    # oscillation_brake = oscillation_generator(current_time, 2, 200, 0)
 
 
-    unresult = np.vstack(
-        (unresult, sus_three.calculate_forces(F_Long,F_Lat , F_Brake, 0.2)))
-    
+    # Outer wheel switches with steering direction — left turn = right outer, right turn = left outer
+    if oscillation_time2 <= 0:  # left turn
+        active_F_Lat = -(TOTAL_MASS * ay * FRONT_WEIGHT_DIST)
+        outer_forces = sus_three.calculate_forces(F_Long, active_F_Lat, F_Brake, 0.2)
+    else:  # right turn
+        active_F_Lat = (TOTAL_MASS * ay * FRONT_WEIGHT_DIST)
+        outer_forces = sus_four.calculate_forces(F_Long, active_F_Lat, F_Brake, 0.2)
+    unresult = np.vstack((unresult, outer_forces))
+
     unresult2 = np.vstack(
         (unresult2, sus_one.calculate_forces(R_Long,R_Lat , R_Brake, 0.2)))
     

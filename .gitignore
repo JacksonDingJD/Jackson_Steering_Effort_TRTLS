@@ -1,3 +1,8 @@
 __pycache__
 .venv
 venv
+
+# .gitignore
+PER/
+*.pyc
+__pycache__/

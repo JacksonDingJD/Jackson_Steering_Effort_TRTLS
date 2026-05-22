@@ -6,8 +6,8 @@ creds = Credentials.from_service_account_file('google_service_account.json', sco
 client = gspread.authorize(creds)
 
 def get_geometry():
-    sheet_name = "REV X Suspension/Structures"
-    worksheet_name = "Hardpoints I/O in (m)"
+    sheet_name = "REV 11 Suspension + Steering" #REV X Suspension/Structures
+    worksheet_name = "Hardpoints TRTLS" #Hardpoints I/O in (m)
     check_sheet_val = "livethedream1"
     check_val_col = 13
 
@@ -41,4 +41,8 @@ def get_geometry():
         else:
             right_r.append(None)
             left_r.append(None)
+
+    # print("Sample front point 0:", right_f[0])
+    # print("Sample rear point 0:", right_r[0])
+
     return right_f, left_f, right_r, left_r
